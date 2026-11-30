@@ -39,7 +39,21 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 .feature,.card,.result{transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
 .feature:hover{box-shadow:0 10px 32px #20e66b12}
 @media(max-width:500px){.control-panel{display:grid;grid-template-columns:1fr;gap:9px}.control-chip{min-width:0}.switch{width:54px}.btn:hover{transform:none}}
-.quick-action{cursor:pointer;min-height:145px}.quick-action:hover{border-color:#2c9b51;transform:translateY(-2px);box-shadow:0 10px 28px #20e66b12}.quick-action b{display:block;margin-top:8px;color:#effff4}.quick-icon{color:var(--green);font-size:22px}.quick-action .tag{margin-top:12px}@media(max-width:500px){.quick-action{min-height:0}}</style>
+.quick-action{cursor:pointer;min-height:145px}.quick-action:hover{border-color:#2c9b51;transform:translateY(-2px);box-shadow:0 10px 28px #20e66b12}.quick-action b{display:block;margin-top:8px;color:#effff4}.quick-icon{color:var(--green);font-size:22px}.quick-action .tag{margin-top:12px}@media(max-width:500px){.quick-action{min-height:0}}
+.yt-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;min-height:190px;margin-top:18px;padding:25px;border:1px solid #245234;border-radius:12px;background:radial-gradient(ellipse at center,#12351f88 0,transparent 70%),#080e0a;text-align:center;overflow:hidden}
+.yt-chain{width:76px;height:54px;filter:drop-shadow(0 0 9px #20e66b55);animation:chainBob 1.6s ease-in-out infinite}
+.yt-chain path{fill:none;stroke:#39f27a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.yt-chain .chain-a{animation:chainA 1.8s ease-in-out infinite;transform-origin:25px 20px}
+.yt-chain .chain-b{animation:chainB 1.8s ease-in-out infinite;transform-origin:43px 20px}
+.yt-loading b{font-size:12px;letter-spacing:2px;color:#caffd9}
+.yt-loading small{font-size:11px;color:#82968a}
+.yt-loading .yt-load-track{width:min(230px,75%);height:3px;border-radius:9px;background:#1b3022;overflow:hidden}
+.yt-loading .yt-load-track:after{content:"";display:block;width:38%;height:100%;border-radius:9px;background:#39f27a;box-shadow:0 0 12px #39f27a;animation:ytProgress 1.5s ease-in-out infinite}
+@keyframes chainBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes chainA{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(8deg)}}
+@keyframes chainB{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-8deg)}}
+@keyframes ytProgress{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -151,7 +165,7 @@ async function ytTranslateVideos(videos){
 async function ytLoad(){
  const btn=document.getElementById('ytLoad');
  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>RÉCUPÉRATION EN COURS…';
- ytResults.innerHTML='';ytStatus.textContent='Connexion au serveur sécurisé Unchained…';
+ ytResults.innerHTML='<div class="yt-loading" role="status"><svg class="yt-chain" viewBox="0 0 76 44" aria-hidden="true"><path class="chain-a" d="M31 13l-7-7a11 11 0 0 0-16 16l10 10a11 11 0 0 0 16 0l6-6"/><path class="chain-b" d="M45 31l7 7a11 11 0 0 0 16-16L58 12a11 11 0 0 0-16 0l-6 6"/></svg><b>ON RÉACTIVE LES CONNEXIONS</b><small>Récupération des vidéos et traduction des titres…</small><span class="yt-load-track"></span></div>';ytStatus.textContent='Connexion au serveur sécurisé Unchained…';
  try{
   const response=await fetch(YT_WORKER_URL,{method:'GET',headers:{'Accept':'application/json'}});
   const data=await response.json();
