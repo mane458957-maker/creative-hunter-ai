@@ -112,6 +112,23 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 <section class="view" id="library"><div class="pagehead"><div class="eyebrow">BIBLIOTHÈQUE DE RESSOURCES / 04</div><h1>Production Library</h1><p>Le point central pour les ressources visuelles de l’équipe.</p></div><div class="card"><div class="formgrid"><div><h3>Identité des créateurs</h3><p class="hint">Photos, expressions, angles, poses et vêtements de référence.</p></div><div><h3>Ressources visuelles</h3><p class="hint">Décors, accessoires, objets, éléments 3D et arrière-plans.</p></div></div><div class="empty">La bibliothèque d'assets sera connectée ici.<br><br><span class="tag">BIBLIOTHÈQUE · À VENIR</span></div></div></section>
 </main></div>
 <script>
+/* Navigation isolée : reste fonctionnelle même si un autre module rencontre une erreur JS. */
+(function(){
+ function openStudioView(id){
+  document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view.id===id);});
+  document.querySelectorAll('.nav button').forEach(function(button){button.classList.toggle('active',button.dataset.view===id);});
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ window.show=openStudioView;
+ document.addEventListener('click',function(event){
+  const navButton=event.target.closest('.nav button[data-view]');
+  const dashboardCard=event.target.closest('[data-go]');
+  if(navButton)openStudioView(navButton.dataset.view);
+  else if(dashboardCard)openStudioView(dashboardCard.dataset.go);
+ });
+})();
+</script>
+<script>
 const nav=[...document.querySelectorAll('.nav button')];function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}nav.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.go)));
 document.querySelectorAll('.control-chip').forEach(chip=>{const sw=chip.querySelector('.switch'),led=chip.querySelector('.led');sw.addEventListener('click',()=>{const active=sw.getAttribute('aria-checked')!=='true';sw.setAttribute('aria-checked',String(active));led.classList.toggle('on',active);});});
 const assets=document.getElementById('assets');
