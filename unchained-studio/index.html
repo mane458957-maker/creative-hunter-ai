@@ -115,6 +115,39 @@ const ytDefaultChannels='@MrBeast\n@StokesTwins\n@Airrack\n@MarkRober\n@DudePerf
 ytChannelsInput.value=ytDefaultChannels;
 function ytEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function ytFormat(n){return Number(n||0).toLocaleString('fr-FR');}
+async function ytTranslateTitle(title){
+ if(!title)return title;
+ if(/^[\\s\\p{Script=Latin}]*$/u.test(title) && /[àâçéèêëîïôûùüÿœæ]/i.test(title))return title;
+ const cacheKey='unchained_title_fr_'+title;
+ try{const cached=localStorage.getItem(cacheKey);if(cached)return cached;}catch(e){}
+ try{
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=fr&dt=t&q='+encodeURIComponent(title);
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('Translation unavailable');
+  const data=await response.json();
+  const translated=(data[0]||[]).map(part=>part?.[0]||'').join('').trim();
+  if(translated){
+   try{localStorage.setItem(cacheKey,translated);}catch(e){}
+   return translated;
+  }
+ }catch(e){}
+ return title;
+}
+async function ytTranslateVideos(videos){
+ const queue=videos.slice(0,50);
+ let cursor=0,done=0;
+ async function worker(){
+  while(cursor<queue.length){
+   const index=cursor++;
+   const video=queue[index];
+   video.translatedTitle=await ytTranslateTitle(video.snippet?.title||'');
+   done++;
+   ytStatus.textContent='Traduction des titres en français… '+done+'/'+queue.length;
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ return videos;
+}
 async function ytLoad(){
  const btn=document.getElementById('ytLoad');
  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>RÉCUPÉRATION EN COURS…';
@@ -123,7 +156,8 @@ async function ytLoad(){
   const response=await fetch(YT_WORKER_URL,{method:'GET',headers:{'Accept':'application/json'}});
   const data=await response.json();
   if(!response.ok||data.error)throw new Error(data.error||'Erreur serveur ('+response.status+')');
-  const flat=(data.videos||[]).slice().sort((a,b)=>new Date(b.snippet?.publishedAt||0).getTime()-new Date(a.snippet?.publishedAt||0).getTime());
+  const flat=(data.videos||[]).slice().sort((a,b)=>new Date(b.snippet?.publishedAt||0).getTime()-new Date(a.snippet?.publishedAt||0).getTime()).slice(0,50);
+  await ytTranslateVideos(flat);
   let html='<div class="sectionhead"><h3>TOUTES LES CHAÎNES</h3><small>'+flat.length+' vidéos · triées par date</small></div>';
   if(flat.length){
    html+='<div class="results">'+flat.map(v=>{
