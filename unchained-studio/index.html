@@ -14,6 +14,31 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 }
 @media(min-width:501px) and (max-width:850px){.shell{grid-template-columns:1fr}.side{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:4px 6px 12px}.nav{display:flex;overflow-x:auto;gap:5px}.navlabel,.sidefoot{display:none}.nav button{white-space:nowrap;width:auto;padding:9px 11px}.feature{grid-column:span 12}.mini{grid-column:span 4}main{padding:22px 16px}.formgrid{grid-template-columns:1fr}.top{margin-bottom:25px}}
 
+
+/* Commandes tactiles et voyants */
+.control-panel{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 20px}
+.control-chip{display:flex;align-items:center;gap:12px;min-width:190px;flex:1;background:linear-gradient(145deg,#111c16,#080e0a);border:1px solid #244330;border-radius:12px;padding:12px 14px;color:#dcebe1}
+.control-copy{min-width:0;flex:1}.control-copy b{display:block;font-size:12px;letter-spacing:.3px}.control-copy small{display:block;color:#809489;font-size:10px;margin-top:3px}
+.led{width:7px;height:7px;border-radius:50%;background:#405248;box-shadow:0 0 0 3px #40524820;transition:.25s;flex:0 0 auto}
+.led.on{background:#39ff82;box-shadow:0 0 7px #39ff82,0 0 16px #39ff8266}
+.switch{width:54px;height:30px;flex:0 0 auto;border:1px solid #41564a;border-radius:8px;background:linear-gradient(145deg,#26322b,#111914);padding:3px;position:relative;transition:.25s;box-shadow:inset 0 2px 5px #0009,0 1px 0 #ffffff0a}
+.switch:before{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:5px;background:linear-gradient(145deg,#f7faf8,#aab8af);box-shadow:0 2px 4px #0009;transition:.25s}
+.switch:after{content:"OFF";position:absolute;right:5px;top:8px;font-size:8px;font-weight:900;color:#91a096;letter-spacing:.4px}
+.switch[aria-checked="true"]{border-color:#27d969;background:linear-gradient(145deg,#164a2b,#0b2414);box-shadow:0 0 12px #20e66b25,inset 0 2px 5px #0009}
+.switch[aria-checked="true"]:before{left:28px;background:linear-gradient(145deg,#caffd9,#37e978);box-shadow:0 0 9px #39ff8277}
+.switch[aria-checked="true"]:after{content:"ON";left:7px;right:auto;color:#8effb3}
+.switch:focus-visible,.btn:focus-visible{outline:2px solid #8dffae;outline-offset:3px}
+.btn{transition:transform .18s ease,box-shadow .22s ease,filter .22s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 22px #20e66b35;filter:brightness(1.08)}
+.btn:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 7px #20e66b22}
+.btn.loading{pointer-events:none;opacity:.88}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #06381755;border-top-color:#062b13;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ledPulse{0%,100%{opacity:1}50%{opacity:.42}}
+.topright .led{animation:ledPulse 2.2s ease-in-out infinite}
+.feature,.card,.result{transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+.feature:hover{box-shadow:0 10px 32px #20e66b12}
+@media(max-width:500px){.control-panel{display:grid;grid-template-columns:1fr;gap:9px}.control-chip{min-width:0}.switch{width:54px}.btn:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -31,7 +56,7 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 <div class="sidefoot"><span class="status"></span>PROTOTYPE ENVIRONMENT<br>Unchained internal workspace</div>
 </aside>
 <main>
-<div class="top"><div class="eyebrow">ESPACE CRÉATIF / V 0.1</div><div class="topright"><span class="team">UNCHAINED TEAM</span><div class="avatar">U</div></div></div>
+<div class="top"><div class="eyebrow">ESPACE CRÉATIF / V 0.1</div><div class="topright"><span class="led on"></span><span class="team">SYSTÈME OPÉRATIONNEL</span><div class="avatar">U</div></div></div>
 <section class="view active" id="dashboard">
 <div class="pagehead"><div class="eyebrow">UNCHAINED STUDIO</div><h1>Tableau de bord</h1><p>Outils de création et de production</p></div>
 <div class="grid">
@@ -48,7 +73,11 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 <div class="formgrid"><div class="field"><label>TITRE DE LA VIDÉO <span style="color:var(--green)">*</span></label><input id="title" placeholder="Ex. J'ai construit la plus grande cachette du monde"></div><div class="field"><label>CHAÎNE</label><select id="channel"><option>Chaîne principale</option><option>Gaming</option></select></div></div>
 <div class="field"><label>DESCRIPTION CRÉATIVE / FACULTATIF</label><textarea id="brief" placeholder="Décris la scène, les personnages, les objets, l’émotion ou le décor que tu imagines…"></textarea></div>
 <div class="formgrid"><div class="field"><label>AJOUTER DES IMAGES</label><div class="upload"><input type="file" id="assets" accept="image/*" multiple><div class="hint">Photos du créateur, décors, objets, références…</div><div id="filelist" class="hint"></div></div></div><div class="field"><label>NOMBRE DE PISTES</label><select id="count"><option>2</option><option selected>4</option></select><label style="margin-top:14px">INSPIRATION</label><select id="inspiration"><option>Style Unchained</option><option>Structure inspirée de MrBeast</option><option>Énergie inspirée des Stokes Twins</option><option>Spectacle inspiré d’Airrack</option><option>Curiosité inspirée de Mark Rober</option><option>Défi inspiré de Dude Perfect</option></select></div></div>
-<div class="actions"><button class="btn" id="generate">GÉNÉRER LES PISTES CRÉATIVES ↗</button><button class="btn secondary" id="clear">RÉINITIALISER</button></div>
+<div class="eyebrow" style="margin:8px 0 10px">COMMANDES DE CRÉATION</div><div class="control-panel">
+<div class="control-chip"><span class="led on"></span><div class="control-copy"><b>Détourage automatique</b><small>Isoler le sujet principal</small></div><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Activer le détourage automatique"></button></div>
+<div class="control-chip"><span class="led"></span><div class="control-copy"><b>Respecter les visages</b><small>Préserver l’identité du créateur</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Respecter les visages"></button></div>
+<div class="control-chip"><span class="led on"></span><div class="control-copy"><b>Effets visuels</b><small>Lumière, contraste et ambiance</small></div><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Activer les effets visuels"></button></div>
+</div><div class="actions"><button class="btn" id="generate">GÉNÉRER LES PISTES CRÉATIVES ↗</button><button class="btn secondary" id="clear">RÉINITIALISER</button></div>
 <div class="notice">Prototype : cette interface prépare le brief et simule des pistes visuelles. La génération d’images par IA, la préservation fidèle des visages et l’export en haute définition ne sont pas encore connectés.</div>
 </div><div id="results"></div>
 </section>
@@ -58,9 +87,10 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 </main></div>
 <script>
 const nav=[...document.querySelectorAll('.nav button')];function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}nav.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.go)));
+document.querySelectorAll('.control-chip').forEach(chip=>{const sw=chip.querySelector('.switch'),led=chip.querySelector('.led');sw.addEventListener('click',()=>{const active=sw.getAttribute('aria-checked')!=='true';sw.setAttribute('aria-checked',String(active));led.classList.toggle('on',active);});});
 const assets=document.getElementById('assets');assets.addEventListener('change',()=>document.getElementById('filelist').textContent=[...assets.files].map(f=>f.name).join(' · ')||'');
 document.getElementById('clear').onclick=()=>{document.getElementById('title').value='';document.getElementById('brief').value='';assets.value='';document.getElementById('filelist').textContent='';document.getElementById('results').innerHTML=''};
-document.getElementById('generate').onclick=()=>{const title=document.getElementById('title').value.trim();if(!title){alert('Ajoute un titre de vidéo pour continuer.');return}const count=+document.getElementById('count').value;const modes=['SPECTACLE','CURIOSITÉ','ÉMOTION','SITUATION EXTRÊME'];const colors=['#235c36','#173e2b','#315a31','#173b36'];document.getElementById('results').innerHTML='<div class="sectionhead"><h3>CREATIVE DIRECTIONS</h3><small>Pistes de composition · non générées par IA</small></div><div class="results">'+modes.slice(0,count).map((m,i)=>'<div class="result"><div class="thumb" style="background:radial-gradient(circle at '+(25+i*17)+'% 40%,'+colors[i]+' 0,#0a160e 48%,#030604 100%)"><b>'+['WHAT IF…','THE BIGGEST','NO WAY!','CAN WE SURVIVE?'][i]+'</b><em>'+m+'</em></div><div class="resultfoot"><b>Piste 0'+(i+1)+'</b><br>'+['Miser sur l’échelle et le spectaculaire.','Créer une question visuelle immédiate.','Mettre en avant une réaction forte.','Faire comprendre l’enjeu en une seconde.'][i]+'</div></div>').join('')+'</div>';};
+document.getElementById('generate').onclick=()=>{const title=document.getElementById('title').value.trim();if(!title){alert('Ajoute un titre de vidéo pour continuer.');return}const btn=document.getElementById('generate');const original=btn.innerHTML;btn.classList.add('loading');btn.innerHTML='<span class="spinner"></span>PRÉPARATION DES PISTES…';setTimeout(()=>{btn.classList.remove('loading');btn.innerHTML=original;const count=+document.getElementById('count').value;const modes=['SPECTACLE','CURIOSITÉ','ÉMOTION','SITUATION EXTRÊME'];const colors=['#235c36','#173e2b','#315a31','#173b36'];document.getElementById('results').innerHTML='<div class="sectionhead"><h3>CREATIVE DIRECTIONS</h3><small>Pistes de composition · non générées par IA</small></div><div class="results">'+modes.slice(0,count).map((m,i)=>'<div class="result"><div class="thumb" style="background:radial-gradient(circle at '+(25+i*17)+'% 40%,'+colors[i]+' 0,#0a160e 48%,#030604 100%)"><b>'+['WHAT IF…','THE BIGGEST','NO WAY!','CAN WE SURVIVE?'][i]+'</b><em>'+m+'</em></div><div class="resultfoot"><b>Piste 0'+(i+1)+'</b><br>'+['Miser sur l’échelle et le spectaculaire.','Créer une question visuelle immédiate.','Mettre en avant une réaction forte.','Faire comprendre l’enjeu en une seconde.'][i]+'</div></div>').join('')+'</div>';};
 const conceptSets=[['J’ai imprimé un objet géant impossible à acheter','On a transformé une pièce entière en niveau de jeu','Peut-on construire une cachette totalement invisible ?','On teste les inventions les plus folles'],['Le défi ultime dans un jeu devenu réel','On a recréé une map célèbre dans la vraie vie','Le dernier joueur à sortir gagne','J’ai construit un setup gaming démesuré'],['J’ai fabriqué une invention que personne n’attendait','Peut-on résoudre ce défi avec une imprimante 3D ?','On a construit une machine pour battre un record','Le test scientifique le plus inattendu'],['On a testé l’objet viral dont tout le monde parle','J’ai commandé les gadgets les plus étranges','Le produit le plus inutile peut-il devenir génial ?','On a transformé un jouet viral en défi géant']];
 document.getElementById('ideas').onclick=()=>{const t=document.getElementById('territory').selectedIndex;const arr=t===0?conceptSets.flat().sort(()=>.5-Math.random()).slice(0,4):conceptSets[t-1];document.getElementById('ideasout').innerHTML=arr.map((x,i)=>'<div class="trendrow"><div class="trendicon">0'+(i+1)+'</div><div style="flex:1"><b>'+x+'</b><p>Piste créative à développer · concept de démonstration</p></div><button class="btn secondary useidea" data-title="'+x.replace(/"/g,'&quot;')+'">UTILISER DANS L’ATELIER</button></div>').join('');document.querySelectorAll('.useidea').forEach(b=>b.onclick=()=>{show('studio');document.getElementById('title').value=b.dataset.title})};
 </script>
