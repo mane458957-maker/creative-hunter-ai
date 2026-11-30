@@ -86,14 +86,14 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 <div class="pagehead"><div class="eyebrow">VEILLE YOUTUBE / 03</div><h1>Trend Radar</h1><p>Surveille les dernières publications des chaînes de référence et compare leurs miniatures et performances publiques.</p></div>
 <div class="card">
 <div class="formgrid">
-<div class="field"><label>CLÉ YOUTUBE DATA API V3</label><input id="ytApiKey" type="password" autocomplete="off" placeholder="Clé API à enregistrer sur cet appareil"><div class="hint" id="ytKeyHint">La clé est mémorisée dans ce navigateur uniquement, pas dans le dépôt GitHub.</div></div>
 <div class="field"><label>CHAÎNES SURVEILLÉES</label><div class="hint">MrBeast · Stokes Twins · Airrack · Mark Rober · Dude Perfect</div><textarea id="ytChannels" style="display:none">@MrBeast&#10;@StokesTwins&#10;@Airrack&#10;@MarkRober&#10;@DudePerfect</textarea></div>
+<div class="field"><label>CONNEXION</label><div class="hint">Serveur sécurisé Unchained · connexion automatique · aucune clé à saisir</div></div>
 </div>
 <div class="actions"><button class="btn" id="ytLoad">ACTUALISER LES VIDÉOS ↗</button></div>
-<div id="ytStatus" class="hint" aria-live="polite" style="margin-top:14px">En attente de connexion à YouTube Data API v3.</div>
+<div id="ytStatus" class="hint" aria-live="polite" style="margin-top:14px">Serveur sécurisé prêt · actualise pour récupérer les dernières vidéos.</div>
 <div id="ytResults"></div>
 </div>
-<div class="notice">Données publiques uniquement. Les vidéos de toutes les chaînes sont regroupées et triées de la plus récente à la plus ancienne. La clé est stockée localement dans ce navigateur. Pour la partager avec toute l’équipe sans exposer la clé, il faudra ensuite un backend sécurisé.</div>
+<div class="notice">Données publiques YouTube. Les vidéos de toutes les chaînes sont regroupées et triées de la plus récente à la plus ancienne. La clé API est conservée côté serveur et n’est jamais exposée aux utilisateurs.</div>
 </section>
 <section class="view" id="library"><div class="pagehead"><div class="eyebrow">BIBLIOTHÈQUE DE RESSOURCES / 04</div><h1>Production Library</h1><p>Le point central pour les ressources visuelles de l’équipe.</p></div><div class="card"><div class="formgrid"><div><h3>Identité des créateurs</h3><p class="hint">Photos, expressions, angles, poses et vêtements de référence.</p></div><div><h3>Ressources visuelles</h3><p class="hint">Décors, accessoires, objets, éléments 3D et arrière-plans.</p></div></div><div class="empty">La bibliothèque d'assets sera connectée ici.<br><br><span class="tag">BIBLIOTHÈQUE · À VENIR</span></div></div></section>
 </main></div>
@@ -107,64 +107,42 @@ const conceptSets=[['J’ai imprimé un objet géant impossible à acheter','On 
 document.getElementById('ideas').onclick=()=>{const t=document.getElementById('territory').selectedIndex;const arr=t===0?conceptSets.flat().sort(()=>.5-Math.random()).slice(0,4):conceptSets[t-1];document.getElementById('ideasout').innerHTML=arr.map((x,i)=>'<div class="trendrow"><div class="trendicon">0'+(i+1)+'</div><div style="flex:1"><b>'+x+'</b><p>Piste créative à développer · concept de démonstration</p></div><button class="btn secondary useidea" data-title="'+x.replace(/"/g,'&quot;')+'">UTILISER DANS L’ATELIER</button></div>').join('');document.querySelectorAll('.useidea').forEach(b=>b.onclick=()=>{show('studio');document.getElementById('title').value=b.dataset.title})};
 
 // Trend Radar — YouTube Data API v3 (prototype)
-const ytKeyInput=document.getElementById('ytApiKey');
 const ytChannelsInput=document.getElementById('ytChannels');
 const ytStatus=document.getElementById('ytStatus');
 const ytResults=document.getElementById('ytResults');
+const YT_WORKER_URL='https://unchained-youtube-api.mane458957.workers.dev/';
 const ytDefaultChannels='@MrBeast\n@StokesTwins\n@Airrack\n@MarkRober\n@DudePerfect';
 ytChannelsInput.value=ytDefaultChannels;
-try{const savedKey=localStorage.getItem('unchained_youtube_api_key');if(savedKey){ytKeyInput.value=savedKey;document.getElementById('ytKeyHint').textContent='Clé déjà enregistrée dans ce navigateur.';}}catch(e){}
 function ytEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function ytFormat(n){return Number(n||0).toLocaleString('fr-FR');}
-async function ytRequest(url){const r=await fetch(url);const data=await r.json();if(!r.ok||data.error)throw new Error(data.error?.message||'Erreur de requête YouTube ('+r.status+')');return data;}
-async function ytChannelFromInput(raw,key){
- const clean=raw.trim();let handle=clean;
- const m=clean.match(/youtube\.com\/(?:@|channel\/|c\/|user\/)?([^/?]+)/i);
- if(m)handle=m[1];
- if(handle.startsWith('@'))handle=handle.slice(1);
- const params=new URLSearchParams({part:'snippet,contentDetails',forHandle:handle,key});
- let data=await ytRequest('https://www.googleapis.com/youtube/v3/channels?'+params.toString());
- if(!data.items?.length && /^[A-Za-z0-9_-]{20,}$/.test(clean)){
-   data=await ytRequest('https://www.googleapis.com/youtube/v3/channels?'+new URLSearchParams({part:'snippet,contentDetails',id:clean,key}));
- }
- if(!data.items?.length)throw new Error('Chaîne introuvable : '+clean);
- return data.items[0];
-}
 async function ytLoad(){
- const key=ytKeyInput.value.trim();
- const channels=ytDefaultChannels.split('\n').map(x=>x.trim()).filter(Boolean);
- if(key){try{localStorage.setItem('unchained_youtube_api_key',key);document.getElementById('ytKeyHint').textContent='Clé enregistrée dans ce navigateur.';}catch(e){document.getElementById('ytKeyHint').textContent='Stockage local indisponible : la clé ne sera conservée que pendant cette session.';}}
- if(!key){ytStatus.textContent='Ajoute ta clé API YouTube Data API v3.';ytKeyInput.focus();return;}
- if(!channels.length){ytStatus.textContent='Ajoute au moins une chaîne à surveiller.';return;}
- const btn=document.getElementById('ytLoad');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>RÉCUPÉRATION EN COURS…';ytResults.innerHTML='';ytStatus.textContent='Connexion à YouTube…';
- let all=[];
+ const btn=document.getElementById('ytLoad');
+ btn.disabled=true;btn.innerHTML='<span class="spinner"></span>RÉCUPÉRATION EN COURS…';
+ ytResults.innerHTML='';ytStatus.textContent='Connexion au serveur sécurisé Unchained…';
  try{
-  for(let i=0;i<channels.length;i++){
-   const raw=channels[i];ytStatus.textContent='Analyse de '+raw+' ('+(i+1)+'/'+channels.length+')…';
-   try{
-    const ch=await ytChannelFromInput(raw,key);
-    const uploads=ch.contentDetails?.relatedPlaylists?.uploads;
-    if(!uploads)throw new Error('Playlist de vidéos introuvable');
-    const pl=await ytRequest('https://www.googleapis.com/youtube/v3/playlistItems?'+new URLSearchParams({part:'snippet,contentDetails',playlistId:uploads,maxResults:'8',key}));
-    const ids=(pl.items||[]).map(x=>x.contentDetails?.videoId).filter(Boolean);
-    if(!ids.length)continue;
-    const vids=await ytRequest('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'snippet,statistics',id:ids.join(','),key}));
-    all.push({channel:ch, videos:vids.items||[]});
-   }catch(e){all.push({channel:{snippet:{title:raw,customUrl:''}},error:e.message,videos:[]});}
-  }
-  const flat=all.flatMap(group=>(group.videos||[]).map(v=>({...v,_channelName:group.channel.snippet?.title||'Chaîne'}))).sort((a,b)=>new Date(b.snippet?.publishedAt||0)-new Date(a.snippet?.publishedAt||0));
+  const response=await fetch(YT_WORKER_URL,{method:'GET',headers:{'Accept':'application/json'}});
+  const data=await response.json();
+  if(!response.ok||data.error)throw new Error(data.error||'Erreur serveur ('+response.status+')');
+  const flat=(data.videos||[]).slice().sort((a,b)=>new Date(b.snippet?.publishedAt||0).getTime()-new Date(a.snippet?.publishedAt||0).getTime());
   let html='<div class="sectionhead"><h3>TOUTES LES CHAÎNES</h3><small>'+flat.length+' vidéos · triées par date</small></div>';
   if(flat.length){
    html+='<div class="results">'+flat.map(v=>{
     const sn=v.snippet||{},st=v.statistics||{},thumb=sn.thumbnails?.maxres?.url||sn.thumbnails?.high?.url||sn.thumbnails?.medium?.url||'';
-    return '<article class="result"><a href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="thumb" style="aspect-ratio:16/9;background:#080e0a">'+(thumb?'<img src="'+ytEscape(thumb)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<b>MINIATURE INDISPONIBLE</b>')+'</div><div class="resultfoot"><span class="tag" style="margin:0 0 8px">'+ytEscape(v._channelName)+'</span><b style="display:block;margin-top:7px">'+ytEscape(sn.title||'Sans titre')+'</b><p style="margin:7px 0;color:#82968a">'+ytEscape(new Date(sn.publishedAt).toLocaleDateString('fr-FR'))+' · '+ytFormat(st.viewCount)+' vues · '+ytFormat(st.likeCount)+' j’aime · '+ytFormat(st.commentCount)+' commentaires</p></div></a></article>';
+    return '<article class="result"><a href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="thumb" style="aspect-ratio:16/9;background:#080e0a">'+(thumb?'<img src="'+ytEscape(thumb)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<b>MINIATURE INDISPONIBLE</b>')+'</div><div class="resultfoot"><span class="tag" style="margin:0 0 8px">'+ytEscape(v._channelName||'Chaîne')+'</span><b style="display:block;margin-top:7px">'+ytEscape(sn.title||'Sans titre')+'</b><p style="margin:7px 0;color:#82968a">'+ytEscape(new Date(sn.publishedAt).toLocaleDateString('fr-FR'))+' · '+ytFormat(st.viewCount)+' vues · '+ytFormat(st.likeCount)+' j’aime · '+ytFormat(st.commentCount)+' commentaires</p></div></a></article>';
    }).join('')+'</div>';
-  }else{html+='<div class="empty">Aucune vidéo trouvée. '+all.filter(x=>x.error).map(x=>ytEscape(x.channel.snippet?.title)+': '+ytEscape(x.error)).join(' · ')+'</div>';}
-  ytResults.innerHTML=html;;
-  const good=all.filter(x=>x.videos.length).length;
-  ytStatus.textContent='Terminé : '+good+' chaîne(s) récupérée(s) sur '+channels.length+'. Données publiques à jour au moment de la requête.';
- }catch(e){ytStatus.textContent='Erreur API : '+e.message+' Vérifie la clé, son activation, ses restrictions et le quota Google.';}
- finally{btn.disabled=false;btn.textContent='RÉCUPÉRER LES DERNIÈRES VIDÉOS ↗';}
+  }else{
+   const errors=(data.channels||[]).filter(c=>c.error).map(c=>ytEscape(c.name)+': '+ytEscape(c.error)).join(' · ');
+   html+='<div class="empty">Aucune vidéo trouvée.'+(errors?' '+errors:' Vérifie la configuration des chaînes et le quota YouTube.')+'</div>';
+  }
+  ytResults.innerHTML=html;
+  const good=(data.channels||[]).filter(c=>c.count>0).length;
+  ytStatus.textContent='Terminé : '+good+' chaîne(s) récupérée(s) sur 5. Données publiques actualisées.';
+ }catch(e){
+  ytStatus.textContent='Erreur : '+e.message;
+  ytResults.innerHTML='<div class="empty">Impossible de récupérer les vidéos pour le moment. Réessaie dans quelques instants.</div>';
+ }finally{
+  btn.disabled=false;btn.textContent='ACTUALISER LES VIDÉOS ↗';
+ }
 }
 document.getElementById('ytLoad').addEventListener('click',ytLoad);
 
