@@ -77,9 +77,9 @@ html,body{width:100%;overflow-x:hidden}.shell{display:block;min-height:100vh}.si
 .game-cover{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:14px;border:1px solid #355440;border-radius:10px;overflow:hidden;text-align:left;color:white;background:#101a13;cursor:pointer;isolation:isolate;transition:.2s}
 .game-cover:before{content:"";position:absolute;inset:0;z-index:-2;opacity:.95}
 .game-cover:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 20%,rgba(0,0,0,.86) 100%)}
-.game-cover[data-game="gta"]:before{background:radial-gradient(circle at 75% 22%,#ffb34d 0 8%,transparent 32%),linear-gradient(135deg,#1b6d85,#e8a34d 52%,#17202c)}
-.game-cover[data-game="roblox"]:before{background:linear-gradient(135deg,#ff3d55,#ffb52e 42%,#2677ff 78%,#7d40d8)}
-.game-cover[data-game="fortnite"]:before{background:radial-gradient(circle at 72% 20%,#8be7ff 0 7%,transparent 28%),linear-gradient(135deg,#143d8b,#27a9df 48%,#693bd0)}
+.game-cover[data-game="gta"]:before{background-image:url('./assets/gaming/gta.jpg');background-size:cover;background-position:center}
+.game-cover[data-game="roblox"]:before{background-image:url('./assets/gaming/roblox.jpg');background-size:cover;background-position:center}
+.game-cover[data-game="fortnite"]:before{background-image:url('./assets/gaming/fortnite.jpg');background-size:cover;background-position:center}
 .game-cover .cover-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#d9ffe5;text-shadow:0 2px 8px #000}
 .game-cover strong{font-size:clamp(18px,2.5vw,27px);line-height:1;font-weight:1000;letter-spacing:-.7px;text-shadow:0 3px 10px #000}
 .game-cover small{font-size:10px;color:#e3eee7;margin-top:6px}
@@ -229,10 +229,21 @@ document.getElementById('generate').onclick=async()=>{
   const emotion=document.getElementById('faceEmotion').selectedOptions[0].textContent;
   // Les photos d'identité sont prioritaires et envoyées ensemble avant toute référence de scène.
   const identityImages=respectFaces?savedFaceReferences.slice(0,5):[];
-  const extraImages=await Promise.all([...assets.files].slice(0,Math.max(0,5-identityImages.length)).map(fileToGeminiImage));
-  const images=[...identityImages,...extraImages].slice(0,5);
   const channelProfile=document.getElementById("channel").value;
+  const gameReferenceImages=[];
+  if(channelProfile==="gaming" && selectedGame){
+   const gameReferenceUrl={gta:"./assets/gaming/gta.jpg",roblox:"./assets/gaming/roblox.jpg",fortnite:"./assets/gaming/fortnite.jpg"}[selectedGame];
+   if(gameReferenceUrl){
+    const gameResponse=await fetch(gameReferenceUrl,{cache:"no-store"});
+    if(!gameResponse.ok)throw new Error("Référence du jeu introuvable : "+selectedGame);
+    const gameBlob=await gameResponse.blob();
+    gameReferenceImages.push(await fileToGeminiImage(new File([gameBlob],selectedGame+".jpg",{type:gameBlob.type||"image/jpeg"})));
+   }
+  }
+  const extraImages=await Promise.all([...assets.files].slice(0,Math.max(0,5-identityImages.length-gameReferenceImages.length)).map(fileToGeminiImage));
+  const images=[...identityImages,...gameReferenceImages,...extraImages].slice(0,5);
   const profileRules=channelProfile==="gaming"?"PROFIL GAMING : "+(gameDescriptions[selectedGame]||"Univers gaming choisi selon le titre, décors reconnaissables et spectaculaires, éléments du gameplay pertinents.")+" Le jeu sélectionné est prioritaire sur toute supposition tirée du titre.":"PROFIL CHAÎNE PRINCIPALE : défis, expériences, tests, produits et objets. Mettre en scène l’objet ou l’action principale de façon immédiatement compréhensible, avec une interaction naturelle du créateur si pertinente.";
+  const gameReferenceRules=channelProfile==="gaming"&&selectedGame?"RÉFÉRENCE DU JEU : l’image de référence gaming ajoutée automatiquement après la fiche d’identité correspond au jeu sélectionné ("+selectedGame.toUpperCase()+"). Utilise-la pour reprendre l’univers graphique, les personnages, les environnements et les couleurs du jeu. Ne la traite jamais comme une référence de visage du créateur.":"";
   const identityRules=respectFaces?`RÉFÉRENCE D’IDENTITÉ : la première image est une fiche contact contenant plusieurs vues et expressions du même créateur Unchained. Lis tous les portraits comme UNE SEULE identité cohérente. Utilise les vues pour comprendre ses angles et les expressions pour adapter son émotion, sans mélanger ni moyenner les traits. Respecte la géométrie du visage, les proportions, les yeux, le nez, la bouche, la mâchoire, la barbe, les cheveux et la casquette verte portée à l’envers. Les images suivantes, s’il y en a, servent uniquement au décor, aux objets ou à la composition. En cas de conflit, la fiche d’identité prime.`:'Aucune référence d’identité : ne pas représenter le créateur.';
   const visualRules=`ADN VISUEL PERMANENT UNCHAINED — miniature YouTube 16:9, rendu premium, ultra-net et immédiatement accrocheur.
 IDENTITÉ VISUELLE DU CRÉATEUR : conserver exactement le même visage que sur la fiche d’identité. Casquette baseball mesh VERT FLUO / VERT ÉLECTRIQUE très saturé, portée IMPÉRATIVEMENT À L’ENVERS, visière vers l’arrière. Cheveux bruns visibles, barbe courte soignée. Yeux BLEU CLAIR / BLEU AZUR, bien visibles, lumineux et expressifs, sans effet surnaturel ni iris cyan artificiel.
@@ -244,7 +255,7 @@ RÉFÉRENCES : la fiche d’identité envoyée en premier définit le visage et 
 EXPRESSION : ${respectFaces?emotion:"aucun visage du créateur"}. Adapter l’expression demandée sans déformer l’identité.
 DÉCOR : choisir uniquement selon le titre, le brief et les images fournies. Ne pas imposer GTA, Vice City ou un jeu particulier sauf mention explicite. Utiliser une composition spectaculaire, très colorée et immédiatement lisible.
 INTERDICTIONS : aucun flou sur le visage, aucun rendu terne, aucune casquette d’une autre couleur ou portée à l’endroit, aucun texte/lettre/chiffre/logo/watermark/signature ajouté sauf demande explicite.`;
-  const fullBrief=[document.getElementById('brief').value.trim(),visualRules].filter(Boolean).join('\\n\\n');
+  const fullBrief=[document.getElementById('brief').value.trim(),visualRules,gameReferenceRules].filter(Boolean).join('\\n\\n');
   const response=await fetch(GEMINI_WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({title,brief:fullBrief,inspiration:document.getElementById('inspiration').value,count:Number(document.getElementById('count').value),images})});
   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'Erreur Gemini ('+response.status+')');if(!data.images?.length)throw new Error('Aucune image retournée.');
   output.innerHTML='<div class="sectionhead"><h3>MINIATURES GÉNÉRÉES PAR GEMINI</h3><small>'+data.images.length+' création(s)</small></div><div class="results">'+data.images.map((item,i)=>{const src='data:'+(item.mimeType||'image/png')+';base64,'+item.image;return '<article class="result"><img src="'+src+'" alt="Miniature générée '+(i+1)+'" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#050806"><div class="resultfoot"><b>PROPOSITION 0'+(i+1)+'</b><br><a class="btn secondary" style="display:inline-block;margin-top:10px;text-decoration:none" download="unchained-thumbnail-'+(i+1)+'.png" href="'+src+'">TÉLÉCHARGER ↓</a></div></article>';}).join('')+'</div>'+(data.errors?.length?'<div class="notice">Certaines créations ont échoué : '+ytEscape(data.errors.join(' · '))+'</div>':'');
