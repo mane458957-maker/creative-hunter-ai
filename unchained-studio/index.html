@@ -152,7 +152,7 @@ const faceOn=document.getElementById('faceOn'),faceOff=document.getElementById('
 const assets=document.getElementById('assets');
 const savedFaceReference={mimeType:'image/jpeg',data:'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'};
 let savedFaceReferences=[savedFaceReference];
-let hasCustomIdentitySheet=true;
+let hasCustomIdentitySheet=false;
 const DEFAULT_IDENTITY_SHEET_URL='./Planche%20d%E2%80%99expressions%20du%20youtubeur%20cap%20vert.png';
 async function loadDefaultIdentitySheet(){
  try{
@@ -162,14 +162,16 @@ async function loadDefaultIdentitySheet(){
   const file=new File([blob],'unchained_identity_default.png',{type:blob.type||'image/png'});
   const converted=await fileToGeminiImage(file);
   savedFaceReferences=[converted];
+  hasCustomIdentitySheet=true;
   updateFaceRefsLabel();
- }catch(error){console.warn('Chargement de la fiche identité par défaut impossible :',error);}
+  return true;
+ }catch(error){hasCustomIdentitySheet=false;document.getElementById('faceRefsList').textContent='Erreur de chargement de la fiche identité — vérifie la connexion';console.error('Chargement de la fiche identité par défaut impossible :',error);throw error;}
 }
 const faceSheetInput=document.getElementById('faceSheet');
 function updateFaceRefsLabel(){document.getElementById('faceRefsList').textContent=hasCustomIdentitySheet?'Fiche d’identité Unchained par défaut active ✓ — 1 référence chargée automatiquement':'Chargement de la fiche d’identité Unchained…';}
 updateFaceRefsLabel();
 faceSheetInput.addEventListener('change',async()=>{try{const file=faceSheetInput.files?.[0];if(!file)return;const converted=await fileToGeminiImage(file);localStorage.setItem('unchained_identity_sheet_v1',JSON.stringify(converted));savedFaceReferences=[converted];hasCustomIdentitySheet=true;updateFaceRefsLabel();}catch(e){alert('Impossible de charger la fiche d’identité. Essaie une image JPG ou PNG moins lourde.');}});
-loadDefaultIdentitySheet();
+const identitySheetPromise=loadDefaultIdentitySheet();
 assets.addEventListener('change',()=>document.getElementById('filelist').textContent=[...assets.files].map(f=>f.name).join(' · ')||'');
 document.getElementById('clear').onclick=()=>{document.getElementById('title').value='';document.getElementById('brief').value='';assets.value='';document.getElementById('filelist').textContent='';document.getElementById('results').innerHTML=''};
 const GEMINI_WORKER_URL='https://unchained-youtube-api.mane458957.workers.dev/generate';
@@ -181,6 +183,7 @@ document.getElementById('generate').onclick=async()=>{
  output.innerHTML='<div class="yt-loading" role="status"><svg class="yt-chain" viewBox="0 0 76 44" aria-hidden="true"><path class="chain-a" d="M31 13l-7-7a11 11 0 0 0-16 16l10 10a11 11 0 0 0 16 0l6-6"/><path class="chain-b" d="M45 31l7 7a11 11 0 0 0 16-16L58 12a11 11 0 0 0-16 0l-6 6"/></svg><b>GEMINI EST EN TRAIN DE CRÉER</b><small>Analyse du brief et des références visuelles…</small><span class="yt-load-track"></span></div>';
  try{
   const respectFaces=document.getElementById('faceOn').getAttribute('aria-pressed')==='true';
+  if(respectFaces)await identitySheetPromise;
   const emotion=document.getElementById('faceEmotion').selectedOptions[0].textContent;
   // Les photos d'identité sont prioritaires et envoyées ensemble avant toute référence de scène.
   const identityImages=respectFaces?savedFaceReferences.slice(0,5):[];
