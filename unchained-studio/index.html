@@ -235,7 +235,7 @@ document.getElementById('generate').onclick=async()=>{
  const title=document.getElementById('title').value.trim();if(!title){alert('Ajoute un titre de vidéo pour continuer.');return}
  const btn=document.getElementById('generate'),original=btn.innerHTML,output=document.getElementById('results');
  btn.disabled=true;btn.classList.add('loading');btn.innerHTML='<span class="spinner"></span>GEMINI CRÉE TES MINIATURES…';
- output.innerHTML='<div class="yt-loading" role="status"><svg class="yt-chain" viewBox="0 0 76 44" aria-hidden="true"><path class="chain-a" d="M31 13l-7-7a11 11 0 0 0-16 16l10 10a11 11 0 0 0 16 0l6-6"/><path class="chain-b" d="M45 31l7 7a11 11 0 0 0 16-16L58 12a11 11 0 0 0-16 0l-6 6"/></svg><b>GEMINI EST EN TRAIN DE CRÉER</b><small>Analyse du brief et des références visuelles…</small><span class="yt-load-track"></span></div>';
+ output.innerHTML='<div class="yt-loading" role="status"><svg class="yt-chain" viewBox="0 0 76 44" aria-hidden="true"><path class="chain-a" d="M31 13l-7-7a11 11 0 0 0-16 16l10 10a11 11 0 0 0 16 0l6-6"/><path class="chain-b" d="M45 31l7 7a11 11 0 0 0 16-16L58 12a11 11 0 0 0-16 0l-6 6"/></svg><b>UNCHAINED STUDIO EST EN TRAIN DE CRÉER</b><small>Analyse du brief et des références visuelles…</small><span class="yt-load-track"></span></div>';
  try{
   const respectFaces=document.getElementById('faceOn').getAttribute('aria-pressed')==='true';
   if(respectFaces)await identitySheetPromise;
