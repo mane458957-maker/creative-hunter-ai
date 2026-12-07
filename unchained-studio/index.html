@@ -356,7 +356,53 @@ document.getElementById('ideas').onclick=async()=>{
  else if(territory==='science')pool=mainConcepts.science;
  else if(territory==='viral')pool=mainConcepts.viral;
  else pool=mainConcepts.challenge.concat(mainConcepts.science,mainConcepts.viral);
- const ideas=shuffledCopy(pool).slice(0,2),mechanics=shuffledCopy(inspirationMechanics).slice(0,2);
+ const autoIdeaExtensions = gaming ? {
+ gta:[
+  {title:"J'ai survécu à 24 heures dans la zone la plus dangereuse de GTA 6",idea:"Tenir une journée entière dans un secteur hostile avec des règles qui se durcissent à chaque heure.",visual:"Le créateur fuit une zone urbaine en flammes, avec une menace clairement visible derrière lui.",category:"survie"},
+  {title:"Chaque minute, ma voiture devient plus folle dans GTA 6",idea:"Faire évoluer un véhicule à chaque étape jusqu'à obtenir une création extrême, puis la tester.",visual:"Le créateur présente une voiture transformée par étapes dans un garage spectaculaire.",category:"transformation"},
+  {title:"J'ai voulu acheter la maison la plus impossible de GTA 6",idea:"Explorer des propriétés de plus en plus extravagantes et relever un défi dans chacune.",visual:"Le créateur découvre une villa gigantesque avec un élément inattendu au premier plan.",category:"exploration"}
+ ],
+ roblox:[
+  {title:"Chaque porte mène à un niveau plus impossible sur Roblox",idea:"Franchir une série de salles dont la difficulté et les règles changent à chaque porte.",visual:"Le créateur se tient devant plusieurs portails colorés, avec un niveau extrême visible derrière.",category:"progression"},
+  {title:"J'ai construit un monde Roblox où tout est géant",idea:"Transformer un environnement familier en monde surdimensionné et tester ses obstacles.",visual:"Avatar du créateur minuscule face à des objets géants dans un monde Roblox très coloré.",category:"échelle"},
+  {title:"Le jeu Roblox choisit toutes mes décisions pendant 1 heure",idea:"Laisser des choix aléatoires imposer les actions, équipements et objectifs successifs.",visual:"Le créateur hésite devant trois choix géants dans un univers Roblox reconnaissable.",category:"contrainte"}
+ ],
+ fortnite:[
+  {title:"Chaque élimination change complètement ma partie Fortnite",idea:"Modifier une règle ou un équipement après chaque élimination jusqu'au résultat final.",visual:"Le créateur en action avec plusieurs équipements visuellement distincts et une zone dangereuse.",category:"progression"},
+  {title:"J'ai construit une base impossible à prendre sur Fortnite",idea:"Construire une défense avec des ressources limitées puis la soumettre à une attaque réelle.",visual:"Une forteresse spectaculaire sur l'île, le créateur défendant l'entrée face à une menace.",category:"construction"},
+  {title:"Je dois gagner Fortnite avec l'objet le plus inutile",idea:"Transformer un objet considéré comme faible en stratégie viable et tenter la victoire.",visual:"Le créateur montre un objet improbable au premier plan, combat imminent en arrière-plan.",category:"contrainte"}
+ ]
+} : {
+ challenge:[
+  {title:"J'ai laissé le hasard décider de tout pendant 24 heures",idea:"Enchaîner des épreuves dont les règles et les choix sont imposés par un tirage aléatoire.",visual:"Le créateur face à une grande roue de décisions avec une conséquence spectaculaire visible.",category:"hasard"},
+  {title:"On a construit trois versions d'un même objet : laquelle gagne ?",idea:"Créer trois prototypes avec des budgets ou contraintes différents puis les comparer dans un test final.",visual:"Trois objets très différents alignés, le créateur désigne le duel final.",category:"comparaison"},
+  {title:"Le défi devient deux fois plus difficile à chaque manche",idea:"Faire progresser une épreuve par paliers visibles jusqu'à une dernière manche presque impossible.",visual:"Le créateur face à une succession d'obstacles de tailles croissantes.",category:"escalade"}
+ ],
+ science:[
+  {title:"J'ai testé si les inventions de science-fiction pourraient vraiment fonctionner",idea:"Sélectionner plusieurs idées de fiction, construire des prototypes simples et tester leurs limites.",visual:"Le créateur présente un prototype futuriste en cours de test dans un atelier.",category:"expérience"},
+  {title:"On a essayé de résoudre un problème avec 100 objets différents",idea:"Comparer rapidement des solutions inattendues et retenir celle qui réussit un test mesurable.",visual:"Le créateur au milieu d'une table couverte d'objets, un test spectaculaire en cours.",category:"comparaison"},
+  {title:"J'ai fabriqué une machine qui fait quelque chose d'inutile à la perfection",idea:"Concevoir une machine absurde, l'améliorer par itérations et mesurer son résultat.",visual:"Le créateur observe une machine insolite en pleine action, résultat visible.",category:"invention"}
+ ],
+ viral:[
+  {title:"J'ai acheté toutes les versions d'un objet devenu viral",idea:"Comparer des variantes extrêmes d'un produit populaire avec une épreuve commune.",visual:"Le créateur présente une collection d'objets très différents, un gagnant inattendu au centre.",category:"collection"},
+  {title:"Les objets les plus absurdes d'internet passent un vrai test",idea:"Soumettre des objets insolites à une série de tests pratiques avec verdict final.",visual:"Le créateur teste un objet surprenant avec une réaction expressive et un résultat lisible.",category:"test"},
+  {title:"On a transformé un objet banal en quelque chose d'incroyable",idea:"Partir d'un objet quotidien et le transformer en version spectaculaire, puis la tester.",visual:"Avant/après visuel fort : objet ordinaire à côté de sa transformation géante.",category:"transformation"}
+ ]
+};
+const expandedPool=pool.concat(autoIdeaExtensions[gameKey||territory]||[]);
+function scoreAutoIdea(item){
+ const text=(item.title+" "+item.idea+" "+item.visual).toLowerCase();
+ const signals=[["curiosité",/pourquoi|comment|peut-on|impossible|secret|inattendu|hasard|découvre/.test(text),18],["impact visuel",/géant|géante|transform|machine|forteresse|portail|voiture|collection|objet|prototype|monde|villa|obstacle/.test(text),18],["enjeu",/24 heures|gagne|surviv|dangere|difficile|défi|final|élimination|attaque|temps|limité/.test(text),18],["progression",/chaque|manche|étape|paliers|progress|jusqu|de plus en plus|évolu/.test(text),16],["preuve",/tester|test|mesur|compar|vrai|fonction|résultat|réuss/.test(text),15],["faisabilité",/construire|fabriquer|essayer|explorer|comparer|tester|créer|parcourir/.test(text),15]];
+ const score=signals.reduce((n,x)=>n+(x[1]?x[2]:0),0);
+ const history=editorialLibrary?.channels?.[gaming?'gaming':'main']||[];
+ const overlaps=history.filter(h=>{const a=(h.title||"").toLowerCase();return a&&item.title.toLowerCase().split(/\\W+/).filter(w=>w.length>4&&a.includes(w)).length>=3;}).length;
+ return {score:Math.max(35,score-Math.min(30,overlaps*12)),signals:signals.filter(x=>x[1]).map(x=>x[0]),overlaps};
+}
+const rankedIdeas=expandedPool.map(item=>({...item,editorialScore:scoreAutoIdea(item)})).sort((a,b)=>b.editorialScore.score-a.editorialScore.score);
+const ideas=[];
+for(const candidate of rankedIdeas){if(ideas.length===2)break;const similar=ideas.some(chosen=>chosen.category===candidate.category||chosen.editorialScore.signals.filter(x=>candidate.editorialScore.signals.includes(x)).length>=5);if(!similar)ideas.push(candidate);}
+if(ideas.length<2)ideas.push(...rankedIdeas.filter(x=>!ideas.includes(x)).slice(0,2-ideas.length));
+const mechanics=shuffledCopy(inspirationMechanics).slice(0,2);
  const btnLabel=btn.textContent;btn.disabled=true;btn.innerHTML='<span class="spinner"></span>UNCHAINED STUDIO PRÉPARE TES 2 IDÉES…';
  output.innerHTML='';status.textContent='Création de deux concepts originaux…';
  const profileLabel=gaming?'Gaming · '+game:'Chaîne principale';
@@ -382,7 +428,7 @@ document.getElementById('ideas').onclick=async()=>{
   }catch(e){imageError=e.message;}
   cards.push({concept,mechanic,image,imageError});
  }
- output.innerHTML='<div class="sectionhead"><h3>'+profileLabel.toUpperCase()+' · 2 CONCEPTS ORIGINAUX</h3><small>Inspirations : MrBeast, Stokes Twins, Airrack, Mark Rober et Dude Perfect</small></div><div class="results">'+cards.map(({concept,mechanic,image,imageError},i)=>'<article class="result">'+(image?'<img src="'+image+'" alt="Visuel d’idée '+(i+1)+'" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#050806">':'<div class="empty">Visuel indisponible pour le moment.</div>')+'<div class="resultfoot"><b>'+ytEscape(concept.title)+'</b><p style="line-height:1.55">'+ytEscape(concept.idea)+'</p><span class="tag">'+ytEscape(mechanic.name)+' · '+ytEscape(mechanic.angle)+'</span>'+(image?'<br><a class="btn secondary" style="display:inline-block;margin-top:12px;text-decoration:none" download="unchained-idee-'+(i+1)+'.png" href="'+image+'">TÉLÉCHARGER LE VISUEL ↓</a>':'')+(imageError?'<div class="hint">'+ytEscape(imageError)+'</div>':'')+'</div></article>').join('')+'</div>';
+ output.innerHTML='<div class="sectionhead"><h3>'+profileLabel.toUpperCase()+' · 2 CONCEPTS SÉLECTIONNÉS</h3><small>Tri éditorial : curiosité, impact visuel, enjeu, progression et faisabilité</small></div><div class="results">'+cards.map(({concept,mechanic,image,imageError},i)=>'<article class="result">'+(image?'<img src="'+image+'" alt="Visuel d’idée '+(i+1)+'" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#050806">':'<div class="empty">Visuel indisponible pour le moment.</div>')+'<div class="resultfoot"><b>'+ytEscape(concept.title)+'</b><p style="line-height:1.55">'+ytEscape(concept.idea)+'</p><span class="tag">'+ytEscape(mechanic.name)+' · '+ytEscape(mechanic.angle)+'</span>'+(image?'<br><a class="btn secondary" style="display:inline-block;margin-top:12px;text-decoration:none" download="unchained-idee-'+(i+1)+'.png" href="'+image+'">TÉLÉCHARGER LE VISUEL ↓</a>':'')+(imageError?'<div class="hint">'+ytEscape(imageError)+'</div>':'')+'</div></article>').join('')+'</div>';
  const failed=cards.filter(card=>!card.image).length;
  status.textContent=failed?'2 idées créées; '+failed+' visuel(s) indisponible(s).':'2 idées et leurs visuels sont prêts à explorer dans l’Atelier créatif.';
  btn.disabled=false;btn.textContent=btnLabel;
